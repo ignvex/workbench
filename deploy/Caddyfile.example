@@ -1,0 +1,33 @@
+# Workbench — Caddy 反向代理配置示例
+#
+# 将 tools.example.com 替换为你的实际域名。
+# Go 后端默认仅监听 127.0.0.1:8080，由 Caddy 负责自动 HTTPS 与 HTTP/2/3。
+
+tools.example.com {
+	encode zstd gzip
+
+	reverse_proxy 127.0.0.1:8080
+
+	request_body {
+		max_size 64KB
+	}
+
+	# CSP 已由 Go 后端中间件统一下发，此处补充 HSTS 与同源摄像头权限（二维码扫码）。
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "geolocation=(), microphone=(), camera=(self)"
+		-Server
+	}
+
+	# 针对 20 GB 磁盘限制日志滚动体积上限（最多保留 3 x 10MB = 30MB）。
+	log {
+		output file /var/log/caddy/workbench.log {
+			roll_size 10MB
+			roll_keep 3
+		}
+		format json
+	}
+}

@@ -1,0 +1,15 @@
+{
+  "addr": "127.0.0.1:8080",
+  "allow_remote_listen": false,
+  "mem_limit_mib": 64,
+  "idle_scavenge_mib": 8,
+  "idle_scavenge_interval": "2m",
+  "max_concurrent": 128,
+  "read_header_timeout": "5s",
+  "read_timeout": "10s",
+  "write_timeout": "15s",
+  "idle_timeout": "60s",
+  "log_level": "info",
+  "log_format": "json",
+  "access_log": true
+}

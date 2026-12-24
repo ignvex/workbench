@@ -1,0 +1,73 @@
+[Unit]
+Description=Workbench Developer Tools (wb)
+Documentation=https://github.com/ignvex/workbench
+After=network-online.target
+Wants=network-online.target
+
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=notify
+NotifyAccess=main
+WatchdogSec=60s
+
+# 动态分配无特权 UID，无需在系统永久创建用户，服务停止即释放。
+DynamicUser=yes
+RuntimeDirectory=workbench
+RuntimeDirectoryMode=0755
+
+# 先将 /root 遮蔽为空的只读 tmpfs（隔离 /root/.ssh 等私密文件），
+# 再由 systemd 将 /root/workbench 下的二进制与配置只读绑定挂载进 /run/workbench。
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindReadOnlyPaths=/root/workbench/workbench:/run/workbench/workbench
+BindReadOnlyPaths=/root/workbench/config.json:/run/workbench/config.json
+
+# Go 软内存墙（64 MiB）+ systemd cgroup 硬内存墙（128 MiB），适配 1C2G 机器。
+Environment=GOMEMLIMIT=64MiB
+
+ExecStartPre=/run/workbench/workbench check-config -config /run/workbench/config.json
+ExecStart=/run/workbench/workbench serve -config /run/workbench/config.json
+
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=25s
+TimeoutStartSec=30s
+KillSignal=SIGTERM
+
+# ---- 安全沙箱加固 ----
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+ProcSubset=pid
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+UMask=0077
+
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+# ---- 1C2G 资源限额 ----
+MemoryHigh=96M
+MemoryMax=128M
+TasksMax=64
+LimitNOFILE=2048
+OOMPolicy=stop
+
+[Install]
+WantedBy=multi-user.target

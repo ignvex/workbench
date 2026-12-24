@@ -69,7 +69,10 @@ jobs:
           cp dist/wb.sh "release/wb_${version}.sh"
           tar -C release -czf "release/workbench_${version}_linux_amd64.tar.gz" \
             "workbench_${version}_linux_amd64" "wb_${version}.sh"
-          (cd release && sha256sum *) > "release/SHA256SUMS"
+          (cd release && sha256sum \
+            "workbench_${version}_linux_amd64" \
+            "wb_${version}.sh" \
+            "workbench_${version}_linux_amd64.tar.gz") > "release/SHA256SUMS"
           ls -lh release
 
       - name: Create GitHub release and upload assets

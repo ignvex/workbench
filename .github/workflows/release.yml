@@ -1,0 +1,79 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish Linux amd64 release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Enable pnpm
+        shell: bash
+        run: corepack enable
+
+      - name: Verify source
+        run: make lint
+
+      - name: Run tests
+        run: make test
+
+      - name: Run race tests
+        run: make race
+
+      - name: Build Linux amd64 binary
+        run: make build
+
+      - name: Package release assets
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          mkdir -p release
+          cp dist/workbench "release/workbench_${version}_linux_amd64"
+          cp dist/wb.sh "release/wb_${version}.sh"
+          tar -C release -czf "release/workbench_${version}_linux_amd64.tar.gz" \
+            "workbench_${version}_linux_amd64" "wb_${version}.sh"
+          (cd release && sha256sum *) > "release/SHA256SUMS"
+          ls -lh release
+
+      - name: Create GitHub release and upload assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/* --clobber
+          else
+            gh release create "$TAG" release/* \
+              --title "Workbench ${version}" \
+              --generate-notes
+          fi

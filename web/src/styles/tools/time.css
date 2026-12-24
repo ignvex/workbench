@@ -1,0 +1,632 @@
+/* 时间转换与世界时钟共用的样式。随对应 chunk 按需加载。 */
+
+@layer components {
+  /* ---------- 时区选择器 ---------- */
+
+  .zone-picker {
+    position: relative;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .zone-input {
+    width: 100%;
+  }
+
+  .zone-list {
+    position: absolute;
+    z-index: 20;
+    inset: calc(100% + var(--space-1)) 0 auto;
+    max-height: 18rem;
+    margin: 0;
+    padding: var(--space-1);
+    overflow-y: auto;
+    list-style: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .zone-list[hidden] {
+    display: none;
+  }
+
+  .zone-option {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .zone-option:hover,
+  .zone-option.is-active {
+    background: var(--accent-soft);
+  }
+
+  .zone-option-name {
+    font-size: var(--text-sm);
+    color: var(--text);
+  }
+
+  .zone-option-meta {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .zone-empty {
+    padding: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+
+  /* ---------- 时间转换 ---------- */
+
+  .time-tool {
+    gap: var(--space-5);
+  }
+
+  .time-panel {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+
+  .time-input-row {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .time-input-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .time-input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding-right: 2.75rem;
+    font-size: var(--text-base);
+  }
+
+  .time-clear {
+    position: absolute;
+    top: 50%;
+    right: var(--space-1);
+    transform: translateY(-50%);
+    min-height: 2rem;
+    padding: 0 var(--space-2);
+  }
+
+  .time-detected {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  .time-alt {
+    margin-left: var(--space-2);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .time-alt[hidden] {
+    display: none;
+  }
+
+  .time-detected.is-error {
+    color: var(--danger);
+  }
+
+  .time-detected.is-warn {
+    color: var(--warning);
+  }
+
+  .time-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-6);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+  }
+
+  .time-option {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .time-option--zone {
+    flex: 1;
+    min-width: 16rem;
+  }
+
+  .time-zone-row {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  /* 单位切换：一条连在一起的分段按钮，比下拉框少一次点击。 */
+  .time-units {
+    display: inline-flex;
+    padding: 2px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-alt);
+  }
+
+  .time-unit {
+    min-height: 2rem;
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: calc(var(--radius-md) - 2px);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+
+  .time-unit:hover {
+    color: var(--text);
+  }
+
+  .time-unit.is-active {
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .time-unit:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+
+  .time-hero {
+    display: grid;
+    gap: var(--space-1);
+    padding: 0 var(--space-1);
+  }
+
+  .time-hero:empty {
+    display: none;
+  }
+
+  .time-hero-main {
+    font-size: var(--text-3xl);
+    font-weight: 600;
+    line-height: var(--leading-tight);
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .time-hero-sub {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+
+  .time-hero-rel {
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+  }
+
+  .time-groups {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+    align-items: start;
+  }
+
+  .time-group {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .time-group h3 {
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-alt);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .time-group dl {
+    margin: 0;
+  }
+
+  .time-row {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: center;
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  }
+
+  .time-row + .time-row {
+    border-top: 1px solid var(--border);
+  }
+
+  .time-row:hover {
+    background: var(--surface-hover);
+  }
+
+  .time-row dt {
+    display: grid;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+
+  .time-row-hint {
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+  }
+
+  .time-row dd {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    min-width: 0;
+  }
+
+  .time-row code {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--text);
+    overflow-wrap: anywhere;
+    background: none;
+    padding: 0;
+  }
+
+  .time-copy {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-faint);
+    cursor: pointer;
+  }
+
+  .time-copy .icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .time-copy:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .time-copy:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+
+  /* ---------- 世界时钟 ---------- */
+
+  .clock-tool {
+    gap: var(--space-5);
+  }
+
+  .clock-preview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-md);
+    background: var(--accent-soft);
+    font-size: var(--text-sm);
+  }
+
+  .clock-preview[hidden] {
+    display: none;
+  }
+
+  .clock-preview span {
+    flex: 1;
+    min-width: 12rem;
+  }
+
+  .clock-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .clock-add {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex: 1;
+    min-width: 16rem;
+    color: var(--text-faint);
+  }
+
+  .clock-grid {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  }
+
+  .clock-card {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    transition: background-color var(--dur) var(--ease);
+  }
+
+  /* 白天与夜晚用底色区分，只是轻微提示，不影响可读性。 */
+  .clock-card[data-phase="night"] {
+    background: var(--surface-alt);
+  }
+
+  .clock-card[data-phase="dawn"],
+  .clock-card[data-phase="dusk"] {
+    background: color-mix(in srgb, var(--warning-soft) 45%, var(--surface));
+  }
+
+  .clock-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .clock-name {
+    display: grid;
+    min-width: 0;
+  }
+
+  .clock-name strong {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .clock-iana {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .clock-actions {
+    display: flex;
+    gap: 2px;
+    opacity: 0.4;
+    transition: opacity var(--dur) var(--ease);
+  }
+
+  .clock-card:hover .clock-actions,
+  .clock-card:focus-within .clock-actions {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .clock-actions {
+      opacity: 1;
+    }
+  }
+
+  .clock-action {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+
+  .clock-action .icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .clock-action:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  .clock-action[data-action="remove"]:hover {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .clock-action:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+
+  .clock-time {
+    margin-top: var(--space-2);
+    font-size: 2.25rem;
+    font-weight: 600;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+
+  .clock-sec {
+    font-size: var(--text-lg);
+    font-weight: 400;
+    color: var(--text-faint);
+  }
+
+  /* 卡片里的时间编辑框：平时藏在大字后面，聚焦或悬停时才显现。 */
+  .clock-editor {
+    width: 100%;
+    max-width: 9rem;
+    min-height: 2rem;
+    padding: 0 var(--space-2);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .clock-editor:focus {
+    border-style: solid;
+    border-color: var(--accent);
+    color: var(--text);
+    outline: none;
+  }
+
+  .clock-date {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+
+  .clock-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  .clock-meta {
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+    line-height: 1.5;
+  }
+
+  .clock-base {
+    flex: none;
+    padding: 0.15rem var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--text-faint);
+    font-size: var(--text-xs);
+    cursor: pointer;
+  }
+
+  .clock-base:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  .clock-base.is-on {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    cursor: default;
+  }
+
+  .clock-grid.is-pinned .clock-card {
+    border-color: var(--accent);
+  }
+
+  .clock-scrubber {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+
+  .clock-scrubber-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .clock-scrubber-head .btn {
+    margin-left: auto;
+  }
+
+  .clock-scrubber-head .btn[hidden] {
+    display: none;
+  }
+
+  .clock-status {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+  }
+
+  .clock-status.is-pinned {
+    color: var(--accent);
+  }
+
+  .clock-scrubber-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .clock-slider {
+    flex: 1;
+    min-width: 0;
+    accent-color: var(--accent);
+  }
+
+  .clock-slider-label {
+    flex: none;
+    min-width: 9rem;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    text-align: right;
+  }
+
+  @media (max-width: 640px) {
+    .time-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-1);
+    }
+
+    .time-hero-main {
+      font-size: var(--text-2xl);
+    }
+
+    .clock-slider-label {
+      min-width: 0;
+    }
+
+    .clock-scrubber-row {
+      flex-wrap: wrap;
+    }
+  }
+}

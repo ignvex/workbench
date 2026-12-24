@@ -1,0 +1,236 @@
+/* 二维码识别。只在打开该工具时按需加载。 */
+@layer components {
+  .qrscan-unsupported {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    border: 1px solid var(--warning);
+    border-radius: var(--radius-md);
+    background: var(--warning-soft);
+    color: var(--text);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+
+  .qrscan-unsupported p {
+    margin: 0;
+  }
+
+  .qrscan-unsupported-title {
+    margin: 0;
+    font-size: var(--text-base);
+  }
+
+  .qrscan-list {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding-left: var(--space-5);
+  }
+
+  .qrscan-drop {
+    display: grid;
+    gap: var(--space-1);
+    place-items: center;
+    padding: var(--space-8) var(--space-4);
+    border: 2px dashed var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-alt);
+    text-align: center;
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+
+  .qrscan-drop:hover,
+  .qrscan-drop:focus-visible,
+  .qrscan-drop.is-dragover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .qrscan-status {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+
+  .qrscan-status:empty {
+    display: none;
+  }
+
+  .qrscan-video,
+  .qrscan-preview {
+    display: grid;
+    place-items: center;
+    padding: var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .qrscan-video-el,
+  .qrscan-canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 70vh;
+    height: auto;
+    border-radius: var(--radius-sm);
+  }
+
+  .qrscan-results {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .qrscan-results:empty {
+    display: none;
+  }
+
+  .qrscan-card {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-left-width: 4px;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .qrscan-card--danger {
+    border-left-color: var(--danger);
+  }
+
+  .qrscan-card--warning {
+    border-left-color: var(--warning);
+  }
+
+  .qrscan-card--info {
+    border-left-color: var(--accent);
+  }
+
+  .qrscan-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .qrscan-index {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.75rem;
+    height: 1.75rem;
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-sm);
+    background: var(--danger);
+    color: var(--surface);
+    font-weight: 700;
+    font-size: var(--text-sm);
+  }
+
+  .qrscan-host {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-md);
+    background: var(--accent-soft);
+  }
+
+  .qrscan-host--danger {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+  }
+
+  .qrscan-host-name {
+    font-size: var(--text-base);
+    overflow-wrap: anywhere;
+  }
+
+  .qrscan-risks {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .qrscan-risk {
+    display: flex;
+    gap: var(--space-2);
+    align-items: baseline;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .qrscan-risk--danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .qrscan-risk--warning {
+    background: var(--warning-soft);
+    color: var(--text);
+  }
+
+  .qrscan-risk--info {
+    background: var(--surface-alt);
+    color: var(--text-muted);
+  }
+
+  .qrscan-risk-level {
+    flex: none;
+    font-weight: 700;
+    font-size: var(--text-xs);
+  }
+
+  .qrscan-fields {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .qrscan-field {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .qrscan-field-label {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .qrscan-field-value {
+    font-size: var(--text-sm);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+
+  .qrscan-secret {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .qrscan-raw {
+    margin: 0;
+    padding: var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-alt);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: text;
+  }
+
+  .qrscan-meta {
+    margin: 0;
+    line-height: 1.5;
+  }
+}

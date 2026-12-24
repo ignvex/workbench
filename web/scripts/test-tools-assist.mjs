@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import { build } from "vite";
+import { mkdir } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const out = join(root, "node_modules", ".cache", "wb-assist-test");
+await mkdir(out, { recursive: true });
+await build({ configFile: false, root, logLevel: "silent", build: { ssr: "src/tools/tools-assist.ts", outDir: out, emptyOutDir: true, minify: false, rollupOptions: { output: { entryFileNames: "assist.mjs" } } } });
+const mod = await import(pathToFileURL(join(out, "assist.mjs")).href);
+assert.equal(mod.detectInput('{"ok":true}')[0]?.kind, "json");
+assert.ok(mod.detectInput("1735689600000").some((item) => item.kind === "timestamp"));
+assert.equal(mod.runPipeline("  {\"a\":1}  ", ["trim", "json-pretty"]), '{\n  "a": 1\n}');
+assert.equal(mod.runPipeline("hello world", ["base64-encode"]), "aGVsbG8gd29ybGQ=");
+assert.equal(mod.runPipeline("a%20b", ["url-decode"]), "a b");
+assert.throws(() => mod.runPipeline("x", Array.from({ length: 21 }, () => "trim")));
+console.log("assist workspace tests passed");

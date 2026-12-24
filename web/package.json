@@ -1,0 +1,25 @@
+{
+  "name": "workbench-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.6.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/clean-dist.mjs && tsc --noEmit && vite build && node scripts/precompress-dist.mjs",
+    "preview": "vite preview",
+    "check": "tsc --noEmit",
+    "check:dist": "node scripts/check-dist.mjs",
+    "test:qr": "node scripts/test-qr-tables.mjs",
+    "test:tools": "node scripts/test-tools-registry.mjs && node scripts/test-codec.mjs && node scripts/test-protobuf.mjs && node scripts/test-time.mjs && node scripts/test-diff.mjs && node scripts/test-jwt.mjs && node scripts/test-qrscan.mjs && node scripts/test-tools-design.mjs && node scripts/test-tools-security.mjs && node scripts/test-tools-text-workspace.mjs && node scripts/test-tools-media.mjs && node scripts/test-tools-json-workspace.mjs && node scripts/test-tools-table.mjs && node scripts/test-tools-ops.mjs && node scripts/test-tools-assist.mjs",
+    "verify": "pnpm run check && pnpm run test:qr && pnpm run test:tools && pnpm run build && pnpm run check:dist"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.7"
+  }
+}

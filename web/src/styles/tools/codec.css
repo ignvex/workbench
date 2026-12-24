@@ -1,0 +1,89 @@
+/* 编码转换工具的样式。随 tools-codec 的 chunk 按需加载。 */
+
+@layer components {
+  .codec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .codec-formats {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .codec-variant-field {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 11rem;
+  }
+
+  .codec-binary,
+  .codec-url {
+    display: grid;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .codec-binary input {
+    max-width: 100%;
+  }
+
+  .codec-url-result {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 24rem;
+    overflow: auto;
+    margin: 0;
+  }
+
+  .codec-binary[hidden],
+  .codec-url[hidden],
+  .codec-variant-field[hidden] {
+    display: none;
+  }
+
+  .codec-hint {
+    margin: calc(var(--space-2) * -1) 0 0;
+  }
+
+  /* 输入出错时另一栏保留上一次的结果，但淡化，提示它已不对应当前输入。 */
+  .tool-input.is-stale {
+    opacity: 0.55;
+    border-style: dashed;
+  }
+
+  .codec-suggest {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--accent-soft);
+    font-size: var(--text-sm);
+  }
+
+  .codec-suggest[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .codec-formats {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .codec-formats .segment {
+      flex: none;
+    }
+
+    .codec-variant-field {
+      width: 100%;
+    }
+  }
+}

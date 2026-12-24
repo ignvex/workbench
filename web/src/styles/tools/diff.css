@@ -1,0 +1,161 @@
+/* 文本对比工具的样式。随 tools-diff 的 chunk 按需加载。 */
+
+@layer components {
+  .diff-output {
+    min-width: 0;
+  }
+
+  .diff-notice--same {
+    background: var(--success-soft);
+    color: var(--text);
+  }
+
+  .diff-view {
+    overflow: auto;
+    max-height: 70vh;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: 1.6;
+  }
+
+  /* 统一视图：两列行号 + 标记 + 文本。 */
+  .diff-row {
+    display: grid;
+    grid-template-columns: max-content max-content 1.5em minmax(0, 1fr);
+    min-width: max-content;
+  }
+
+  /* 并排视图：左右各一组「行号 + 标记 + 文本」。 */
+  .diff-split-row {
+    display: grid;
+    grid-template-columns: max-content 1.5em minmax(0, 1fr) max-content 1.5em minmax(0, 1fr);
+  }
+
+  .diff-no {
+    min-width: 3.5em;
+    padding: 0 var(--space-2);
+    text-align: right;
+    color: var(--text-muted);
+    background: var(--surface-alt);
+    user-select: none;
+  }
+
+  .diff-sign {
+    text-align: center;
+    color: var(--text-muted);
+    user-select: none;
+  }
+
+  .diff-text {
+    padding-right: var(--space-3);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .diff-view--unified .diff-text {
+    white-space: pre;
+  }
+
+  .diff-row--delete,
+  .diff-cell--delete {
+    background: var(--danger-soft);
+  }
+
+  .diff-row--insert,
+  .diff-cell--insert {
+    background: var(--success-soft);
+  }
+
+  .diff-row--delete .diff-sign,
+  .diff-cell--delete.diff-sign {
+    color: var(--danger);
+  }
+
+  .diff-row--insert .diff-sign,
+  .diff-cell--insert.diff-sign {
+    color: var(--success);
+  }
+
+  /* 被忽略的空行改动：仍显示出来，但弱化，表示不计入差异。 */
+  .diff-row--ignored,
+  .diff-cell--ignored {
+    background: var(--surface-alt);
+    color: var(--text-muted);
+  }
+
+  .diff-cell--empty {
+    background: var(--surface-alt);
+  }
+
+  .diff-row--delete .diff-hl,
+  .diff-cell--delete .diff-hl {
+    border-radius: var(--radius-sm);
+    background: var(--danger);
+    color: var(--surface);
+  }
+
+  .diff-row--insert .diff-hl,
+  .diff-cell--insert .diff-hl {
+    border-radius: var(--radius-sm);
+    background: var(--success);
+    color: var(--surface);
+  }
+
+  .diff-noeol {
+    margin-left: var(--space-2);
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-sm);
+    background: var(--warning-soft);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: var(--text-xs);
+  }
+
+  .diff-fold {
+    display: block;
+    width: 100%;
+    padding: var(--space-1) var(--space-3);
+    border: 0;
+    border-block: 1px dashed var(--border);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .diff-fold:hover,
+  .diff-fold:focus-visible {
+    background: var(--surface-alt);
+  }
+
+  .diff-tail-note {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+  }
+
+  /* 词 / 字符模式：连续文本里内嵌删除与新增标记。 */
+  .diff-view--inline {
+    padding: var(--space-3);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: var(--text-sm);
+  }
+
+  .diff-del {
+    border-radius: var(--radius-sm);
+    background: var(--danger-soft);
+    color: var(--danger);
+    text-decoration: line-through;
+  }
+
+  .diff-ins {
+    border-radius: var(--radius-sm);
+    background: var(--success-soft);
+    color: var(--success);
+    text-decoration: none;
+  }
+}

@@ -36,7 +36,9 @@ export type IconName =
   | "scan"
   | "diff"
   | "grid"
-  | "globe";
+  | "globe"
+  | "maximize"
+  | "collapse";
 
 interface IconDefinition {
   paths: readonly string[];
@@ -110,6 +112,8 @@ const ICONS: Record<IconName, IconDefinition> = {
   diff: { paths: ["M5 3h14v18H5z", "M12 6v6", "M9 9h6", "M9 16h6"] },
   grid: { paths: ["M4 4h7v7H4z", "M13 4h7v7h-7z", "M4 13h7v7H4z", "M13 13h7v7h-7z"] },
   globe: { paths: ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z", "M3 12h18", "M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"] },
+  maximize: { paths: ["M15 4h5v5", "M9 20H4v-5", "M20 4l-6 6", "M4 20l6-6"] },
+  collapse: { paths: ["M4 14h6v6", "M20 10h-6V4", "M14 10l6-6", "M10 14l-6 6"] },
 };
 
 export function icon(name: IconName, className = "icon"): SVGSVGElement {

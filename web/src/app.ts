@@ -38,6 +38,13 @@ export async function mountApp(root: HTMLElement): Promise<void> {
     ),
   );
 
+  const clockShortcut = h(
+    "a",
+    { class: "btn btn--sm topbar-clock", attrs: { href: "/tools/worldclock" } },
+    icon("globe"),
+    h("span", { class: "topbar-clock-label" }, "世界时钟"),
+  );
+
   const homeShortcut = h(
     "a",
     { class: "btn btn--sm topbar-home", attrs: { href: "/", hidden: true } },
@@ -77,7 +84,7 @@ export async function mountApp(root: HTMLElement): Promise<void> {
       "div",
       { class: "topbar-inner" },
       brand,
-      h("div", { class: "topbar-actions" }, homeShortcut, themeButton),
+      h("div", { class: "topbar-actions" }, clockShortcut, homeShortcut, themeButton),
     ),
   );
 
@@ -91,7 +98,11 @@ export async function mountApp(root: HTMLElement): Promise<void> {
     root: main,
     toast: toast.api,
     onRoute: (info) => {
+      const onClock = info.path === "/tools/worldclock";
       homeShortcut.hidden = info.path === "/" || info.path === "/tools";
+      clockShortcut.classList.toggle("is-active", onClock);
+      if (onClock) clockShortcut.setAttribute("aria-current", "page");
+      else clockShortcut.removeAttribute("aria-current");
     },
   });
 

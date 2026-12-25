@@ -265,6 +265,18 @@ export const TOOLS: readonly ToolMeta[] = [
 
   // ---- 数值与时间 ----
   {
+    id: "worldclock",
+    name: "世界时钟",
+    description: "多时区实时对照与会议换算，支持当地时间与多时区全屏表盘展示。",
+    category: "numeric",
+    icon: "globe",
+    keywords: [
+      "world", "clock", "timezone", "tz", "世界时钟", "时区", "时钟", "会议", "时差",
+      "sjsz", "sz", "sc", "表盘", "全屏", "当地时间", "全屏时钟",
+    ],
+    load: () => import("./tools-worldclock"),
+  },
+  {
     id: "numeric-lab",
     name: "数值实验室",
     description: "单位换算、日期计算、BigInt、IEEE754 与本地模拟数据生成。",
@@ -300,15 +312,6 @@ export const TOOLS: readonly ToolMeta[] = [
       "utc", "gmt", "iso", "iso8601", "rfc3339", "rfc2822", "http-date", "时区", "timezone", "sq",
     ],
     load: () => import("./tools-timestamp"),
-  },
-  {
-    id: "worldclock",
-    name: "世界时钟",
-    description: "同时显示多个时区的时间，拖动时间条对照跨时区会议时刻。",
-    category: "numeric",
-    icon: "globe",
-    keywords: ["world", "clock", "timezone", "tz", "世界时钟", "时区", "时钟", "会议", "时差", "sjsz", "sz", "sc"],
-    load: () => import("./tools-worldclock"),
   },
   {
     id: "uuid",

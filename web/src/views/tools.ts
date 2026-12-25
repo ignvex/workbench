@@ -1,8 +1,8 @@
-// 工具台首页：搜索 + 分类筛选 + 收藏 / 最近使用。
+// 工具台首页：置顶世界时间实时看板 + 检索筛选控制舱 + 全量工具目录。
 //
-// 只读 registry 静态元数据，首屏不下载任何具体工具实现。
+// 只读 registry 静态元数据，世界时间看板条使用轻量原生 Intl，
+// 首屏不下载任何具体工具实现（也不引入 time-core.ts）。
 
-import { pageHeader } from "../components/page";
 import { emptyState } from "../components/states";
 import { icon } from "../components/icons";
 import { h } from "../lib/dom";
@@ -12,13 +12,29 @@ import { CATEGORIES } from "../tools/types";
 import type { CategoryId, SearchTarget, ToolMeta } from "../tools/types";
 import type { ViewFactory } from "../router";
 
+const CLOCK_SAVED_KEY = "hhe.tools.worldclock";
+const CLOCK_SELECTED_KEY = "hhe.tools.worldclock.selected";
+const FALLBACK_STRIP_ZONES = ["UTC", "Europe/London", "America/New_York", "Asia/Tokyo"];
+const SHORT_CITY_LABELS: Readonly<Record<string, string>> = {
+  UTC: "UTC",
+  "Asia/Shanghai": "北京 / 上海",
+  "Asia/Hong_Kong": "香港",
+  "Asia/Taipei": "台北",
+  "Asia/Tokyo": "东京",
+  "Asia/Seoul": "首尔",
+  "Asia/Singapore": "新加坡",
+  "Asia/Dubai": "迪拜",
+  "Europe/Berlin": "柏林",
+  "Europe/Paris": "巴黎",
+  "Europe/London": "伦敦",
+  "America/New_York": "纽约",
+  "America/Los_Angeles": "洛杉矶",
+  "Australia/Sydney": "悉尼",
+};
+
 function toolHref(tool: ToolMeta, mode?: string): string {
   const query = mode ? `?mode=${encodeURIComponent(mode)}` : "";
   return `/tools/${encodeURIComponent(tool.id)}${query}`;
-}
-
-function isWorkspace(tool: ToolMeta): boolean {
-  return tool.id.endsWith("-lab");
 }
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -28,6 +44,190 @@ function isTypingTarget(target: EventTarget | null): boolean {
   return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
 }
 
+function cityName(zone: string): string {
+  return SHORT_CITY_LABELS[zone] ?? (zone.split("/").pop() ?? zone).replace(/_/gu, " ");
+}
+
+function validZone(zone: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: zone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function readZoneList(key: string): string[] {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw || raw.length > 4096) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const out: string[] = [];
+    for (const item of parsed) {
+      if (typeof item === "string" && validZone(item) && !out.includes(item)) out.push(item);
+      if (out.length >= 12) break;
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+function localZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  } catch {
+    return "UTC";
+  }
+}
+
+function utcOffsetText(date: Date, timeZone: string): string {
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "shortOffset" }).formatToParts(date);
+    const val = parts.find((p) => p.type === "timeZoneName")?.value ?? "";
+    return val.replace(/^GMT$/u, "UTC").replace(/^GMT/u, "UTC");
+  } catch {
+    return "";
+  }
+}
+
+function createWorldStrip(): { element: HTMLElement; unmount: () => void } {
+  const local = localZone();
+  const saved = readZoneList(CLOCK_SELECTED_KEY);
+  const pool = saved.length > 0 ? saved : readZoneList(CLOCK_SAVED_KEY);
+  const candidates = pool.length > 0 ? pool : FALLBACK_STRIP_ZONES;
+  const worldZones = candidates.filter((z) => z !== local).slice(0, 4);
+  if (worldZones.length < 4) {
+    for (const z of FALLBACK_STRIP_ZONES) {
+      if (z !== local && !worldZones.includes(z)) worldZones.push(z);
+      if (worldZones.length >= 4) break;
+    }
+  }
+
+  const localHm = h("span", { class: "world-strip-hm-main" });
+  const localSec = h("span", { class: "world-strip-sec" });
+  const localDate = h("span", { class: "world-strip-date" });
+  const localTimeFmt = new Intl.DateTimeFormat("en-GB", {
+    timeZone: local,
+    hour12: false,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+  const localDateFmt = new Intl.DateTimeFormat("zh-CN", {
+    timeZone: local,
+    month: "numeric",
+    day: "numeric",
+    weekday: "short",
+  });
+
+  const cells = worldZones.map((zone) => {
+    const hm = h("span", { class: "world-strip-hm" });
+    const off = h("span", { class: "world-strip-off" });
+    const fmt = new Intl.DateTimeFormat("en-GB", {
+      timeZone: zone,
+      hour12: false,
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    const el = h(
+      "div",
+      { class: "world-strip-cell" },
+      h("span", { class: "world-strip-city" }, cityName(zone)),
+      hm,
+      off,
+    );
+    return { zone, fmt, hm, off, el };
+  });
+
+  const paint = (): void => {
+    const now = new Date();
+    const lt = localTimeFmt.format(now);
+    const colon = lt.lastIndexOf(":");
+    localHm.textContent = colon >= 0 ? lt.slice(0, colon) : lt;
+    localSec.textContent = colon >= 0 ? lt.slice(colon) : "";
+    const off = utcOffsetText(now, local);
+    localDate.textContent = local.startsWith("Etc/GMT")
+      ? `${localDateFmt.format(now)}${off ? ` · ${off}` : ""}`
+      : `${localDateFmt.format(now)} · ${cityName(local)}${off ? ` (${off})` : ""}`;
+    for (const c of cells) {
+      c.hm.textContent = c.fmt.format(now);
+      c.off.textContent = utcOffsetText(now, c.zone);
+    }
+  };
+
+  let timeout: number | undefined;
+  let interval: number | undefined;
+  const stop = (): void => {
+    if (timeout !== undefined) window.clearTimeout(timeout);
+    if (interval !== undefined) window.clearInterval(interval);
+    timeout = undefined;
+    interval = undefined;
+  };
+  const start = (): void => {
+    if (timeout !== undefined || interval !== undefined || document.hidden) return;
+    timeout = window.setTimeout(() => {
+      timeout = undefined;
+      paint();
+      interval = window.setInterval(paint, 1000);
+    }, 1000 - (Date.now() % 1000));
+  };
+  const onVisibility = (): void => {
+    if (document.hidden) stop();
+    else {
+      paint();
+      start();
+    }
+  };
+  document.addEventListener("visibilitychange", onVisibility);
+
+  const element = h(
+    "section",
+    { class: "world-strip", attrs: { "aria-label": "世界时间速览" } },
+    h(
+      "div",
+      { class: "world-strip-local" },
+      h("span", { class: "world-strip-kicker" }, icon("clock"), "当地时间"),
+      h("div", { class: "world-strip-time" }, localHm, localSec),
+      localDate,
+    ),
+    h("div", { class: "world-strip-zones" }, ...cells.map((c) => c.el)),
+    h(
+      "div",
+      { class: "world-strip-actions" },
+      h(
+        "a",
+        { class: "btn btn--sm btn--brass", attrs: { href: "/tools/worldclock?display=local" } },
+        icon("maximize"),
+        "当地时间全屏",
+      ),
+      h(
+        "a",
+        { class: "btn btn--sm", attrs: { href: "/tools/worldclock?display=board" } },
+        icon("globe"),
+        "多时区全屏",
+      ),
+      h(
+        "a",
+        { class: "btn btn--sm btn--ghost", attrs: { href: "/tools/worldclock" } },
+        "管理时区",
+      ),
+    ),
+  );
+
+  paint();
+  start();
+
+  return {
+    element,
+    unmount: () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVisibility);
+    },
+  };
+}
+
 export const toolsView: ViewFactory = (ctx) => {
   const initialCategory = findCategory(ctx.query.get("c") ?? "")?.id ?? null;
   let activeCategory: CategoryId | null = initialCategory;
@@ -35,6 +235,7 @@ export const toolsView: ViewFactory = (ctx) => {
   let visibleLinks: HTMLAnchorElement[] = [];
   let highlighted = -1;
 
+  const worldStrip = createWorldStrip();
   const gridHost = h("div", { class: "tool-results", id: "tool-results" });
   const liveRegion = h("p", { class: "visually-hidden", attrs: { role: "status", "aria-live": "polite" } });
 
@@ -42,7 +243,7 @@ export const toolsView: ViewFactory = (ctx) => {
     class: "input tool-search",
     attrs: {
       type: "search",
-      placeholder: "搜索工具，支持拼音首字母，如 ewm、jwt、sjc",
+      placeholder: "搜索工具或子功能，支持拼音首字母，如 ewm、jwt、sjc、cron",
       "aria-label": "搜索工具",
       "aria-keyshortcuts": "/",
       autocomplete: "off",
@@ -55,6 +256,7 @@ export const toolsView: ViewFactory = (ctx) => {
   const toolCard = (tool: ToolMeta, target?: SearchTarget): HTMLElement => {
     const isFavorite = favorites.has(tool.id);
     const available = requirementMet(tool);
+    const isWorkspace = (tool.modes?.length ?? 0) > 0 && !target?.mode;
 
     const link = h(
       "a",
@@ -84,11 +286,21 @@ export const toolsView: ViewFactory = (ctx) => {
     });
 
     const meta: Node[] = [];
+    if (isWorkspace) {
+      meta.push(h("span", { class: "badge badge--accent" }, `工作区 · ${tool.modes?.length ?? 0} 项`));
+    }
+    if (tool.id === "worldclock" && !target?.mode) {
+      meta.push(h("span", { class: "badge badge--brass" }, "全屏表盘"));
+    }
     if (!available) meta.push(h("span", { class: "badge badge--warning" }, "需 Chromium 内核"));
+
+    const classes = ["tool-card"];
+    if (isWorkspace) classes.push("tool-card--workspace");
+    if (!available) classes.push("is-limited");
 
     return h(
       "div",
-      { class: `tool-card${available ? "" : " is-limited"}`, dataset: { toolId: tool.id } },
+      { class: classes.join(" "), dataset: { toolId: tool.id } },
       h("span", { class: "tool-icon", attrs: { "aria-hidden": "true" } }, icon(tool.icon)),
       h(
         "span",
@@ -127,6 +339,7 @@ export const toolsView: ViewFactory = (ctx) => {
         { class: "tool-section-head" },
         options.iconName ? h("span", { class: "tool-section-icon" }, icon(options.iconName)) : null,
         h("h2", { class: "tool-section-title" }, title),
+        h("span", { class: "tool-section-count" }, `${tools.length}`),
       ),
       toolGrid(tools),
     );
@@ -150,6 +363,7 @@ export const toolsView: ViewFactory = (ctx) => {
           },
         },
         label,
+        h("span", { class: "tool-chip-count" }, String(count)),
       );
       chip.addEventListener("click", () => {
         activeCategory = active && id !== null ? null : id;
@@ -241,7 +455,7 @@ export const toolsView: ViewFactory = (ctx) => {
         const recent = recentTools().filter((t) => !favorites.has(t.id));
         if (recent.length > 0) gridHost.append(section("最近使用", recent, { iconName: "clock" }));
       }
-      const groups = groupByCategory(inCategory.filter(isWorkspace));
+      const groups = groupByCategory(inCategory);
       for (const category of CATEGORIES) {
         const list = groups.get(category.id) ?? [];
         if (list.length === 0) continue;
@@ -330,15 +544,20 @@ export const toolsView: ViewFactory = (ctx) => {
   const element = h(
     "div",
     { class: "page" },
-    pageHeader("开发工具台"),
+    worldStrip.element,
     h(
       "div",
       { class: "tool-toolbar" },
       h(
         "div",
         { class: "tool-toolbar-head" },
-        h("div", {}, h("p", { class: "tool-eyebrow" }, "本地工具集"), h("p", { class: "tool-toolbar-title" }, "按任务查找工具")),
-        h("span", { class: "tool-count-badge" }, `${TOOLS.length} 个工具`),
+        h(
+          "div",
+          { class: "tool-toolbar-heading" },
+          h("h1", { class: "tool-toolbar-title" }, "开发工具台"),
+          h("p", { class: "tool-toolbar-sub" }, "纯本地计算 · 不上传、不联网、按需加载"),
+        ),
+        h("span", { class: "tool-count-badge" }, `${TOOLS.length} 工具`),
       ),
       h(
         "div",
@@ -356,6 +575,7 @@ export const toolsView: ViewFactory = (ctx) => {
   return {
     element,
     unmount: () => {
+      worldStrip.unmount();
       document.removeEventListener("keydown", onGlobalKey);
     },
   };

@@ -4,8 +4,14 @@ export function pageHeader(
   title: string,
   description?: string,
   actions: readonly Node[] = [],
+  eyebrow?: string,
 ): HTMLElement {
-  const heading = h("div", { class: "page-heading" }, h("h1", { class: "page-title" }, title));
+  const heading = h(
+    "div",
+    { class: "page-heading" },
+    eyebrow ? h("p", { class: "page-eyebrow" }, eyebrow) : null,
+    h("h1", { class: "page-title" }, title),
+  );
   if (description) heading.append(h("p", { class: "page-description" }, description));
   return h(
     "header",

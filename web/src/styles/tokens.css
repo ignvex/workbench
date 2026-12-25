@@ -7,19 +7,21 @@
     --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", "Noto Sans Mono",
       Consolas, monospace;
 
-    --bg: oklch(98.2% 0.004 250);
-    --surface: oklch(100% 0 0);
-    --surface-alt: oklch(96% 0.005 250);
-    --surface-hover: oklch(94% 0.008 250);
-    --border: oklch(89% 0.006 250);
-    --border-strong: oklch(78% 0.012 250);
-    --text: oklch(23% 0.012 250);
-    --text-muted: oklch(46% 0.014 250);
-    --text-faint: oklch(54% 0.012 250);
-    --accent: oklch(48% 0.17 255);
-    --accent-hover: oklch(43% 0.17 255);
-    --accent-soft: oklch(94% 0.035 255);
-    --on-accent: oklch(99% 0.002 255);
+    --bg: oklch(97.5% 0.0035 245);
+    --surface: oklch(99.8% 0.001 245);
+    --surface-alt: oklch(95.2% 0.005 245);
+    --surface-hover: oklch(93% 0.007 245);
+    --border: oklch(88.2% 0.007 245);
+    --border-strong: oklch(76.5% 0.012 245);
+    --text: oklch(20.5% 0.012 245);
+    --text-muted: oklch(45% 0.013 245);
+    --text-faint: oklch(53% 0.011 245);
+    --accent: oklch(44.5% 0.132 236);
+    --accent-hover: oklch(39.5% 0.132 236);
+    --accent-soft: oklch(94.2% 0.028 236);
+    --on-accent: oklch(99% 0.002 236);
+    --brass: oklch(49% 0.105 76);
+    --brass-soft: oklch(94.5% 0.032 78);
     --danger: oklch(48% 0.19 25);
     --danger-hover: oklch(43% 0.19 25);
     --danger-soft: oklch(94% 0.04 25);
@@ -28,8 +30,21 @@
     --success-soft: oklch(94% 0.03 150);
     --warning: oklch(52% 0.14 80);
     --warning-soft: oklch(95% 0.04 80);
-    --focus: oklch(55% 0.18 255);
-    --code-bg: oklch(95% 0.007 250);
+    --focus: oklch(52% 0.15 236);
+    --code-bg: oklch(95.6% 0.005 245);
+
+    /* 时钟与全屏表盘材质令牌：浅色默认采用温润白瓷炭墨质感。 */
+    --lobby-bg: oklch(95.8% 0.005 80);
+    --lobby-panel: oklch(99.7% 0.002 80);
+    --lobby-panel-alt: oklch(93.6% 0.007 80);
+    --lobby-dial: oklch(99.2% 0.003 82);
+    --lobby-bezel: oklch(48% 0.085 76);
+    --lobby-bezel-soft: oklch(83% 0.016 78);
+    --lobby-ivory: oklch(20% 0.012 245);
+    --lobby-muted: oklch(44% 0.013 245);
+    --lobby-faint: oklch(56% 0.012 245);
+    --lobby-second: oklch(53% 0.195 27);
+    --lobby-shadow: 0 14px 34px oklch(20% 0.01 245 / 0.08);
 
     --space-1: 0.25rem;
     --space-2: 0.5rem;
@@ -61,39 +76,41 @@
     --radius-pill: 999px;
 
     --header-h: 3.5rem;
-    --content-max: 74rem;
+    --content-max: 76rem;
     --measure: 68ch;
     --tap-min: 2.75rem;
 
-    --shadow-sm: 0 1px 2px oklch(0% 0 0 / 0.06);
-    --shadow-md: 0 8px 24px oklch(0% 0 0 / 0.08);
+    --shadow-sm: 0 1px 2px oklch(0% 0 0 / 0.05);
+    --shadow-md: 0 8px 24px oklch(0% 0 0 / 0.07);
     --shadow-lg: 0 16px 48px oklch(0% 0 0 / 0.14);
 
     --z-topbar: 20;
     --z-scrim: 25;
+    --z-lobby: 60;
     --z-toast: 100;
 
     --ease: cubic-bezier(0.2, 0, 0, 1);
     --dur: 160ms;
-    --reader-font-size: 1.0625rem;
   }
 
   :root[data-theme="dark"] {
     color-scheme: dark;
 
-    --bg: oklch(18.5% 0.012 250);
-    --surface: oklch(22.5% 0.014 250);
-    --surface-alt: oklch(27% 0.016 250);
-    --surface-hover: oklch(31% 0.018 250);
-    --border: oklch(32% 0.014 250);
-    --border-strong: oklch(45% 0.018 250);
-    --text: oklch(93% 0.006 250);
-    --text-muted: oklch(72% 0.012 250);
-    --text-faint: oklch(62% 0.012 250);
-    --accent: oklch(76% 0.13 255);
-    --accent-hover: oklch(82% 0.12 255);
-    --accent-soft: oklch(30% 0.05 255);
-    --on-accent: oklch(19% 0.02 255);
+    --bg: oklch(15.8% 0.01 245);
+    --surface: oklch(20% 0.012 245);
+    --surface-alt: oklch(24.2% 0.014 245);
+    --surface-hover: oklch(28% 0.016 245);
+    --border: oklch(29.8% 0.013 245);
+    --border-strong: oklch(42% 0.017 245);
+    --text: oklch(93.5% 0.006 245);
+    --text-muted: oklch(72% 0.011 245);
+    --text-faint: oklch(61% 0.011 245);
+    --accent: oklch(75.5% 0.115 232);
+    --accent-hover: oklch(81% 0.108 232);
+    --accent-soft: oklch(28.5% 0.045 234);
+    --on-accent: oklch(17% 0.018 234);
+    --brass: oklch(78% 0.105 78);
+    --brass-soft: oklch(28.5% 0.042 76);
     --danger: oklch(72% 0.15 25);
     --danger-hover: oklch(78% 0.14 25);
     --danger-soft: oklch(30% 0.06 25);
@@ -102,12 +119,24 @@
     --success-soft: oklch(29% 0.05 150);
     --warning: oklch(80% 0.13 80);
     --warning-soft: oklch(30% 0.05 80);
-    --focus: oklch(78% 0.14 255);
-    --code-bg: oklch(16% 0.012 250);
+    --focus: oklch(77% 0.12 232);
+    --code-bg: oklch(13.8% 0.009 245);
 
     --shadow-sm: 0 1px 2px oklch(0% 0 0 / 0.4);
     --shadow-md: 0 10px 28px oklch(0% 0 0 / 0.45);
     --shadow-lg: 0 18px 56px oklch(0% 0 0 / 0.55);
+
+    --lobby-bg: oklch(12.8% 0.008 68);
+    --lobby-panel: oklch(16.8% 0.01 68);
+    --lobby-panel-alt: oklch(20.5% 0.012 68);
+    --lobby-dial: oklch(14.2% 0.009 68);
+    --lobby-bezel: oklch(74.5% 0.095 78);
+    --lobby-bezel-soft: oklch(36% 0.038 75);
+    --lobby-ivory: oklch(93.5% 0.014 82);
+    --lobby-muted: oklch(69% 0.022 78);
+    --lobby-faint: oklch(50% 0.018 75);
+    --lobby-second: oklch(62% 0.185 28);
+    --lobby-shadow: 0 22px 48px oklch(0% 0 0 / 0.45);
   }
 
   /* 跟随系统：data-theme 缺失、auto 或服务端尚未替换的占位符都走这里。 */
@@ -115,19 +144,21 @@
     :root:not([data-theme="light"]):not([data-theme="dark"]) {
       color-scheme: dark;
 
-      --bg: oklch(18.5% 0.012 250);
-      --surface: oklch(22.5% 0.014 250);
-      --surface-alt: oklch(27% 0.016 250);
-      --surface-hover: oklch(31% 0.018 250);
-      --border: oklch(32% 0.014 250);
-      --border-strong: oklch(45% 0.018 250);
-      --text: oklch(93% 0.006 250);
-      --text-muted: oklch(72% 0.012 250);
-      --text-faint: oklch(62% 0.012 250);
-      --accent: oklch(76% 0.13 255);
-      --accent-hover: oklch(82% 0.12 255);
-      --accent-soft: oklch(30% 0.05 255);
-      --on-accent: oklch(19% 0.02 255);
+      --bg: oklch(15.8% 0.01 245);
+      --surface: oklch(20% 0.012 245);
+      --surface-alt: oklch(24.2% 0.014 245);
+      --surface-hover: oklch(28% 0.016 245);
+      --border: oklch(29.8% 0.013 245);
+      --border-strong: oklch(42% 0.017 245);
+      --text: oklch(93.5% 0.006 245);
+      --text-muted: oklch(72% 0.011 245);
+      --text-faint: oklch(61% 0.011 245);
+      --accent: oklch(75.5% 0.115 232);
+      --accent-hover: oklch(81% 0.108 232);
+      --accent-soft: oklch(28.5% 0.045 234);
+      --on-accent: oklch(17% 0.018 234);
+      --brass: oklch(78% 0.105 78);
+      --brass-soft: oklch(28.5% 0.042 76);
       --danger: oklch(72% 0.15 25);
       --danger-hover: oklch(78% 0.14 25);
       --danger-soft: oklch(30% 0.06 25);
@@ -136,12 +167,24 @@
       --success-soft: oklch(29% 0.05 150);
       --warning: oklch(80% 0.13 80);
       --warning-soft: oklch(30% 0.05 80);
-      --focus: oklch(78% 0.14 255);
-      --code-bg: oklch(16% 0.012 250);
+      --focus: oklch(77% 0.12 232);
+      --code-bg: oklch(13.8% 0.009 245);
 
       --shadow-sm: 0 1px 2px oklch(0% 0 0 / 0.4);
       --shadow-md: 0 10px 28px oklch(0% 0 0 / 0.45);
       --shadow-lg: 0 18px 56px oklch(0% 0 0 / 0.55);
+
+      --lobby-bg: oklch(12.8% 0.008 68);
+      --lobby-panel: oklch(16.8% 0.01 68);
+      --lobby-panel-alt: oklch(20.5% 0.012 68);
+      --lobby-dial: oklch(14.2% 0.009 68);
+      --lobby-bezel: oklch(74.5% 0.095 78);
+      --lobby-bezel-soft: oklch(36% 0.038 75);
+      --lobby-ivory: oklch(93.5% 0.014 82);
+      --lobby-muted: oklch(69% 0.022 78);
+      --lobby-faint: oklch(50% 0.018 75);
+      --lobby-second: oklch(62% 0.185 28);
+      --lobby-shadow: 0 22px 48px oklch(0% 0 0 / 0.45);
     }
   }
 }

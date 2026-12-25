@@ -92,10 +92,11 @@ export const toolView: ViewFactory = (ctx) => {
     paintStar();
   });
 
+  const category = findCategory(meta.category);
   const element = h(
     "div",
     { class: "page tool-page" },
-    pageHeader(meta.name, meta.description, [star, back]),
+    pageHeader(meta.name, meta.description, [star, back], category?.name),
     siblingNav(meta),
     host,
   );

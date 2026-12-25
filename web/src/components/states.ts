@@ -14,7 +14,7 @@ export function emptyState(options: EmptyStateOptions): HTMLElement {
   const container = h(
     "div",
     { class: "state" },
-    h("div", { class: "state-icon" }, icon(options.icon ?? "inbox")),
+    h("div", { class: "state-icon" }, icon(options.icon ?? "search")),
     h("h2", { class: "state-title" }, options.title),
   );
   if (options.description) {
@@ -51,23 +51,6 @@ export function errorState(message: string, onRetry?: () => void): HTMLElement {
     );
   }
   return container;
-}
-
-export function skeletonRows(count = 4): HTMLElement {
-  const list = h("div", { class: "skeleton-list", attrs: { "aria-hidden": "true" } });
-  for (let index = 0; index < count; index += 1) {
-    list.append(
-      h(
-        "div",
-        { class: "skeleton-row" },
-        h("div", { class: "skeleton skeleton--title" }),
-        h("div", { class: "skeleton skeleton--line" }),
-        h("div", { class: "skeleton skeleton--short" }),
-      ),
-    );
-  }
-  list.append(h("span", { class: "visually-hidden" }, COMMON.loading));
-  return list;
 }
 
 export function loadingBlock(label: string = COMMON.loading): HTMLElement {

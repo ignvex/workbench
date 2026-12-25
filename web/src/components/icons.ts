@@ -1,14 +1,7 @@
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 export type IconName =
-  | "home"
-  | "inbox"
-  | "rss"
-  | "paste"
   | "key"
-  | "settings"
-  | "list"
-  | "menu"
   | "close"
   | "sun"
   | "moon"
@@ -17,20 +10,12 @@ export type IconName =
   | "star-filled"
   | "check"
   | "circle"
-  | "trash"
   | "copy"
   | "plus"
   | "arrow-left"
-  | "external"
   | "refresh"
   | "alert"
   | "clock"
-  | "user"
-  | "lock"
-  | "database"
-  | "chevron-right"
-  | "filter"
-  // 开发工具用
   | "tools"
   | "braces"
   | "regex"
@@ -47,13 +32,9 @@ export type IconName =
   | "palette"
   | "type"
   | "search"
-  | "upload"
-  | "download"
   | "shield"
   | "scan"
   | "diff"
-  | "signature"
-  | "camera"
   | "grid"
   | "globe";
 
@@ -63,28 +44,12 @@ interface IconDefinition {
 }
 
 const ICONS: Record<IconName, IconDefinition> = {
-  home: { paths: ["M3 10.5 12 3l9 7.5", "M5 9.5V21h14V9.5", "M9.5 21v-6h5v6"] },
-  inbox: { paths: ["M4 4h16v16H4z", "M4 13h5l2 3h2l2-3h5"] },
-  rss: { paths: ["M4 11a9 9 0 0 1 9 9", "M4 4a16 16 0 0 1 16 16", "M5 19h.01"] },
-  paste: { paths: ["M9 4h6v3H9z", "M7 5H5v16h14V5h-2", "M9 12h6", "M9 16h6"] },
   key: {
     paths: [
       "M14.5 5.5a4.5 4.5 0 1 1 3.2 7.66L9 22H4v-5l8.84-8.84A4.48 4.48 0 0 1 14.5 5.5z",
       "M16.5 8.5h.01",
     ],
   },
-  settings: {
-    paths: [
-      "M4 6h16",
-      "M4 12h16",
-      "M4 18h16",
-      "M8 6a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z",
-      "M16 15a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z",
-      "M10 21a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z",
-    ],
-  },
-  list: { paths: ["M8 6h13", "M8 12h13", "M8 18h13", "M3.5 6h.01", "M3.5 12h.01", "M3.5 18h.01"] },
-  menu: { paths: ["M4 7h16", "M4 12h16", "M4 17h16"] },
   close: { paths: ["M6 6l12 12", "M18 6 6 18"] },
   sun: {
     paths: [
@@ -110,19 +75,12 @@ const ICONS: Record<IconName, IconDefinition> = {
   },
   check: { paths: ["M20 6 9 17l-5-5"] },
   circle: { paths: ["M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"] },
-  trash: { paths: ["M4 7h16", "M9 7V4h6v3", "M6 7l1 14h10l1-14", "M10 11v6", "M14 11v6"] },
   copy: { paths: ["M9 9h11v11H9z", "M15 5H4v11h3"] },
   plus: { paths: ["M12 5v14", "M5 12h14"] },
   "arrow-left": { paths: ["M19 12H5", "m12 19-7-7 7-7"] },
-  external: { paths: ["M14 4h6v6", "M20 4 10 14", "M20 14v6H4V4h6"] },
   refresh: { paths: ["M20 12a8 8 0 1 1-2.34-5.66", "M20 4v6h-6"] },
   alert: { paths: ["M12 3 2.5 20h19L12 3z", "M12 9v5", "M12 17.5h.01"] },
   clock: { paths: ["M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z", "M12 8v4l3 2"] },
-  user: { paths: ["M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M4 21a8 8 0 0 1 16 0"] },
-  lock: { paths: ["M5 11h14v10H5z", "M8 11V7a4 4 0 0 1 8 0v4"] },
-  database: { paths: ["M4 6c0-1.66 3.58-3 8-3s8 1.34 8 3-3.58 3-8 3-8-1.34-8-3z", "M4 6v12c0 1.66 3.58 3 8 3s8-1.34 8-3V6", "M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"] },
-  "chevron-right": { paths: ["m9 6 6 6-6 6"] },
-  filter: { paths: ["M3 5h18", "M6 12h12", "M10 19h4"] },
   tools: {
     paths: [
       "M14.7 6.3a4 4 0 0 1 5 5l-2.4-2.4-2.6 2.6-2.4-2.4 2.4-2.8z",
@@ -147,13 +105,9 @@ const ICONS: Record<IconName, IconDefinition> = {
   palette: { paths: ["M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 0-4 2 2 0 0 1 2-2h1a4 4 0 0 0 4-4 9 9 0 0 0-9-8z", "M8 9v.01", "M12 7v.01", "M16 9v.01"] },
   type: { paths: ["M4 6V4h16v2", "M12 4v16", "M9 20h6"] },
   search: { paths: ["M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z", "M16 16l4 4"] },
-  upload: { paths: ["M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3", "M8 8l4-4 4 4", "M12 4v12"] },
-  download: { paths: ["M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3", "M8 11l4 4 4-4", "M12 3v12"] },
   shield: { paths: ["M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6l-7-3z", "M9 12l2 2 4-4"] },
   scan: { paths: ["M4 8V4h4", "M16 4h4v4", "M4 16v4h4", "M16 20h4v-4", "M7 12h10"] },
   diff: { paths: ["M5 3h14v18H5z", "M12 6v6", "M9 9h6", "M9 16h6"] },
-  signature: { paths: ["M3 17c3-6 5-9 7-9s0 7 2 7 3-4 5-4 2 2 4 2", "M3 21h18"] },
-  camera: { paths: ["M4 7h4l2-3h4l2 3h4v13H4z", "M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"] },
   grid: { paths: ["M4 4h7v7H4z", "M13 4h7v7h-7z", "M4 13h7v7H4z", "M13 13h7v7h-7z"] },
   globe: { paths: ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z", "M3 12h18", "M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"] },
 };
@@ -180,24 +134,4 @@ export function icon(name: IconName, className = "icon"): SVGSVGElement {
     svg.append(path);
   }
   return svg;
-}
-
-const APP_ICONS: Record<string, IconName> = {
-  paste: "paste",
-  pastebin: "paste",
-  rss: "rss",
-  feed: "rss",
-  feeds: "list",
-  list: "list",
-  entries: "inbox",
-  reader: "inbox",
-  settings: "settings",
-  system: "settings",
-  tools: "tools",
-  workbench: "tools",
-};
-
-export function appIcon(name: string): SVGSVGElement | null {
-  const mapped = APP_ICONS[name.toLowerCase()];
-  return mapped ? icon(mapped) : null;
 }

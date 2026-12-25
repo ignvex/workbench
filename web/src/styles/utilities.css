@@ -23,25 +23,4 @@
   .small {
     font-size: var(--text-xs);
   }
-
-  .break-all {
-    overflow-wrap: anywhere;
-    word-break: break-word;
-  }
-
-  .nowrap {
-    white-space: nowrap;
-  }
-
-  .stack {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  .stack-lg {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
 }

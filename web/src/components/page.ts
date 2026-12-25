@@ -14,33 +14,3 @@ export function pageHeader(
     actions.length > 0 ? h("div", { class: "page-actions" }, ...actions) : null,
   );
 }
-
-export function section(
-  title: string,
-  description: string | undefined,
-  body: Node,
-  actions?: Node,
-): HTMLElement {
-  const head = h(
-    "div",
-    { class: "section-head" },
-    h("div", {}, h("h2", { class: "section-title" }, title), description
-      ? h("p", { class: "section-description" }, description)
-      : null),
-    actions ?? null,
-  );
-  return h("section", { class: "section" }, head, body);
-}
-
-export function refreshButton(label = "刷新", onClick?: () => void): HTMLButtonElement {
-  return h(
-    "button",
-    {
-      class: "btn",
-      attrs: { type: "button", ...(onClick ? {} : { disabled: true }) },
-      ...(onClick ? { on: { click: onClick } } : {}),
-    },
-    h("span", { class: "btn-icon" }, "↻"),
-    label,
-  );
-}

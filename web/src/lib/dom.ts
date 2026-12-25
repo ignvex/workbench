@@ -55,12 +55,3 @@ export function append(parent: Node, ...children: Child[]): void {
     parent.appendChild(document.createTextNode(String(child)));
   }
 }
-
-export function clear(element: Element): void {
-  element.replaceChildren();
-}
-
-export function setChildren(element: Element, ...children: Child[]): void {
-  element.replaceChildren();
-  append(element, ...children);
-}

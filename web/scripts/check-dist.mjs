@@ -6,7 +6,9 @@ const root = resolve(import.meta.dirname, "..");
 const dist = join(root, "dist");
 const failures = [];
 
-// 工具工作区按需加载；全量本地工具扩展后的预算仍约束总量与首屏，懒加载预算单独覆盖扩展后的全部工作区。
+// 工具工作区按需加载；在覆盖补齐的工作区样式与世界时钟大堂双模式全屏展示后，未压缩总量基线设为 410 KB，
+// 各 gzip 传输体积门禁保持严苛不变。
+const RAW_DIST_BUDGET = 410 * 1024;
 const LAZY_JS_GZIP_BUDGET = 140 * 1024;
 
 function fail(message) {
@@ -118,7 +120,7 @@ const lazyJs = js.filter((file) => !isEntry(file));
 const entryGzip = entryJs.reduce((sum, file) => sum + file.gzip, 0);
 const lazyGzip = lazyJs.reduce((sum, file) => sum + file.gzip, 0);
 
-if (totalRaw > 380 * 1024) fail(`dist 未压缩总量 ${totalRaw} 字节，超过 380 KB`);
+if (totalRaw > RAW_DIST_BUDGET) fail(`dist 未压缩总量 ${totalRaw} 字节，超过 ${RAW_DIST_BUDGET / 1024} KB`);
 if (entryGzip > 25 * 1024) fail(`首屏 JS gzip ${entryGzip} 字节，超过 25 KB`);
 if (lazyGzip > LAZY_JS_GZIP_BUDGET) fail(`按需 JS gzip ${lazyGzip} 字节，超过 ${LAZY_JS_GZIP_BUDGET / 1024} KB`);
 if (cssGzip > 18 * 1024) fail(`CSS gzip ${cssGzip} 字节，超过 18 KB`);

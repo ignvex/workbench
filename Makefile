@@ -29,13 +29,15 @@ web: ## 构建前端并生成 .gz 预压缩产物
 embed: ## 将 systemd 单元与默认配置重新内嵌进 deploy/wb.sh
 	@bash scripts/embed.sh
 
-build: web ## 交叉编译 linux/amd64 单静态二进制，输出 dist/workbench + dist/wb.sh
+build: web ## 交叉编译 linux/amd64 单静态二进制，输出 dist/workbench + dist/wb.sh + dist/workbench.sh
 	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -a -trimpath -ldflags "$(LDFLAGS)" -o $(BINARY) .
 	@grep -qa "_app/" $(BINARY) || { echo "error: 前端产物未成功嵌入二进制"; exit 1; }
 	@bash scripts/embed.sh --check >/dev/null
 	@install -m 0755 deploy/wb.sh dist/wb.sh
+	@install -m 0755 workbench.sh dist/workbench.sh
 	@ls -lh dist/
 	@echo "    部署：把 dist/workbench 与 dist/wb.sh 传到服务器 /root，执行 bash /root/wb.sh -y"
+	@echo "    或使用一键在线脚本：bash workbench.sh install | update"
 
 test: ## 运行 Go 后端单测与前端 8 组工具算法单测
 	go test -count=1 ./...
@@ -64,8 +66,8 @@ clean: ## 清理构建产物（保留 web/dist/.gitkeep）
 	node web/scripts/clean-dist.mjs
 
 lint: ## 全套代码规范检查（shell 语法、内嵌同步、gofmt、vet、行宽、函数长度、import 分组、TS strict）
-	@echo "== deploy/wb.sh =="
-	@bash -n deploy/wb.sh && bash scripts/embed.sh --check
+	@echo "== shell scripts =="
+	@bash -n workbench.sh && bash -n deploy/wb.sh && bash scripts/embed.sh --check
 	@echo "== gofmt =="
 	@unformatted=$$(gofmt -l . 2>/dev/null | grep -v node_modules || true); \
 	  if [ -n "$$unformatted" ]; then echo "$$unformatted"; exit 1; fi; echo "  OK"
